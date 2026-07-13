@@ -82,6 +82,29 @@ node cli.js open <code>               # open in browser
 
 ---
 
+## Bundle / release
+
+The `bundle` branch is **generated output** — do not hand-edit it.
+
+`scripts/build-bundle.mjs` (Node, zero deps) assembles a single deployable package:
+`backend/server.js` + `cli/cli.js` + the Angular build output served as static files
++ `.env`, `package.json`, `Dockerfile`, `.dockerignore`, `railway.json`.
+
+```bash
+# Regenerate locally (commits inside bundle/ + bumps superproject pointer):
+node scripts/build-bundle.mjs
+
+# Regenerate and publish:
+node scripts/build-bundle.mjs --push
+
+# Run the assembled bundle (serves UI + API on :3000):
+cd bundle && bun start
+```
+
+The script is idempotent — re-running it when nothing changed produces no new commit.
+
+---
+
 ## Update workflow
 
 Changes flow in two commits: one *inside* the submodule, one in the superproject.
