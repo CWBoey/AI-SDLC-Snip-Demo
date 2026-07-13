@@ -41,12 +41,16 @@ A plain `git clone` leaves them **empty** — always use `--recurse-submodules`.
 ## Clone
 
 ```bash
-git clone --recurse-submodules https://github.com/CWBoey/AI-SDLC-Snip-Demo
+git clone -b main --recurse-submodules https://github.com/CWBoey/AI-SDLC-Snip-Demo
 ```
 
-If you already cloned without the flag:
+`-b main` is required because the repo's GitHub default branch is not `main`.  
+Without `--recurse-submodules` the `backend/`, `frontend/`, and `cli/` folders are **empty**.
+
+If you already cloned without the flags:
 
 ```bash
+git checkout main
 git submodule update --init --recursive
 ```
 
