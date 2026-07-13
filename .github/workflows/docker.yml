@@ -1,0 +1,51 @@
+name: Build and push image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - bundle                           # the submodule GITLINK (pointer bump)
+      - .github/workflows/docker.yml     # re-run when the workflow itself changes
+      # NOTE: do NOT change 'bundle' to 'bundle/**' — the gitlink is a single
+      # tree entry, not a directory; 'bundle/**' would never match.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write   # needed to push to ghcr.io
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive   # needed to materialise bundle/ for the build context
+
+      - name: Lowercase image name
+        id: lower
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ${{ steps.lower.outputs.image }}
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=,format=short
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./bundle
+          file: ./bundle/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

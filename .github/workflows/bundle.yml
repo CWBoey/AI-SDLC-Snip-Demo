@@ -1,0 +1,37 @@
+name: Build bundle
+
+# NOTE: No push: trigger is intentional.
+# This file only exists on main, so a push: trigger would only fire for
+# pushes to main itself — it would never catch backend/frontend/cli pushes
+# (those branches don't carry this file). Hourly schedule + workflow_dispatch
+# is the correct pattern.
+on:
+  schedule:
+    - cron: '0 * * * *'   # every hour
+  workflow_dispatch:
+
+permissions:
+  contents: write           # needed to push bundle commits and submodule bumps
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          submodules: true   # also checks out backend, frontend, cli, bundle
+          fetch-depth: 0     # full history required for push
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Set git identity
+        run: |
+          git config --global user.name  "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Build and publish bundle
+        run: node scripts/build-bundle.mjs --push
