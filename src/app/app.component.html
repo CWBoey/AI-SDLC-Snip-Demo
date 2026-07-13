@@ -1,0 +1,64 @@
+<main>
+  <h1>Snip</h1>
+  <p class="subtitle">Tiny URL shortener</p>
+
+  <section class="card">
+    <h2>Shorten a URL</h2>
+    <form (ngSubmit)="shorten()">
+      <div class="row">
+        <input
+          type="url"
+          placeholder="https://example.com/long/path"
+          [(ngModel)]="urlInput"
+          name="urlInput"
+          [disabled]="submitting()"
+          autocomplete="off"
+        />
+        <button type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Shortening\u2026' : 'Shorten' }}
+        </button>
+      </div>
+      @if (formError()) {
+        <p class="error">{{ formError() }}</p>
+      }
+    </form>
+
+    @if (lastCreated(); as link) {
+      <div class="success">
+        Short link:
+        <a [href]="link.shortUrl" target="_blank" rel="noopener noreferrer">{{ link.shortUrl }}</a>
+      </div>
+    }
+  </section>
+
+  <section class="card">
+    <h2>All links</h2>
+    @if (loadError()) {
+      <p class="error">{{ loadError() }}</p>
+    } @else if (links().length === 0) {
+      <p class="muted">No links yet.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Original URL</th>
+            <th>Hits</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (link of links(); track link.code) {
+            <tr>
+              <td><a [href]="link.shortUrl" target="_blank" rel="noopener noreferrer">{{ link.code }}</a></td>
+              <td class="url-cell">{{ link.url }}</td>
+              <td>{{ link.hits }}</td>
+              <td>{{ link.createdAt | date:'short' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+</main>
+
