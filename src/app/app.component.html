@@ -1,11 +1,12 @@
 <main>
-  <h1>Snip</h1>
-  <p class="subtitle">Tiny URL shortener</p>
+  <header class="hero">
+    <h1>Snip</h1>
+    <p class="subtitle">Paste a URL. Get a short link.</p>
+  </header>
 
-  <section class="card">
-    <h2>Shorten a URL</h2>
+  <section class="input-section">
     <form (ngSubmit)="shorten()">
-      <div class="row">
+      <div class="input-bar">
         <input
           type="url"
           placeholder="https://example.com/long/path"
@@ -19,22 +20,22 @@
         </button>
       </div>
       @if (formError()) {
-        <p class="error">{{ formError() }}</p>
+        <p class="notice notice--error">{{ formError() }}</p>
       }
     </form>
 
     @if (lastCreated(); as link) {
-      <div class="success">
+      <p class="notice notice--success">
         Short link:
         <a [href]="link.shortUrl" target="_blank" rel="noopener noreferrer">{{ link.shortUrl }}</a>
-      </div>
+      </p>
     }
   </section>
 
-  <section class="card">
+  <section class="links-card">
     <h2>All links</h2>
     @if (loadError()) {
-      <p class="error">{{ loadError() }}</p>
+      <p class="notice notice--error">{{ loadError() }}</p>
     } @else if (links().length === 0) {
       <p class="muted">No links yet.</p>
     } @else {
